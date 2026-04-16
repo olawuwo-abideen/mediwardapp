@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+    <link rel="icon" type="image/png" href="image/logo mediward.png">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login | MediWard Clinical Portal</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+:root { --primary:#2563eb; --dark:#0f172a; --soft-bg:#f8fafc; }
+
+body {
+  font-family:'Poppins',sans-serif;
+  background:white;
+}
+
+/* NAVBAR */
+.navbar{
+  background:rgba(230,233,255,0.85);
+  backdrop-filter:blur(14px);
+}
+
+/* MAIN LAYOUT */
+.split-screen {
+  display:flex;
+  min-height:calc(100vh - 80px);
+}
+
+/* LEFT SIDE */
+.left-side{
+flex:1.2;
+background:linear-gradient(to right,
+rgba(15,23,42,0.9) 0%,
+rgba(15,23,42,0.4) 50%,
+rgba(15,23,42,0.1) 100%),
+url('https://st.depositphotos.com/1907633/2184/i/450/depositphotos_21841631-stock-photo-success-smart-medical-doctor-with.jpg');
+background-size:cover;
+background-position:center;
+display:flex;
+flex-direction:column;
+justify-content:center;
+padding:80px;
+color:white;
+background-blend-mode:multiply;
+}
+
+/* RIGHT SIDE */
+.right-side{
+flex:1;
+display:flex;
+align-items:center;
+justify-content:center;
+padding:40px;
+background:var(--soft-bg);
+}
+
+.auth-box{
+width:100%;
+max-width:480px;
+}
+
+/* FORM */
+.form-control{
+border-radius:12px;
+padding:12px;
+border:1px solid #e2e8f0;
+}
+
+.btn-auth{
+background:var(--primary);
+color:white;
+border:none;
+padding:14px;
+border-radius:12px;
+font-weight:700;
+width:100%;
+margin-top:10px;
+}
+
+.btn-auth:hover{
+  background:#1d4ed8;
+  color:white;
+}
+
+.success-pane{
+  background:white;
+  border:1px solid #dbeafe;
+  border-radius:20px;
+  padding:28px;
+  box-shadow:0 10px 30px rgba(37,99,235,0.08);
+}
+
+.success-icon{
+  width:72px;
+  height:72px;
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  margin:0 auto 18px;
+  background:#dbeafe;
+  color:#2563eb;
+  font-size:28px;
+}
+
+.resend-btn{
+  background:#eff6ff;
+  color:#2563eb;
+  border:1px solid #bfdbfe;
+  border-radius:12px;
+  font-weight:600;
+  padding:12px;
+  width:100%;
+  margin-top:10px;
+}
+
+.resend-btn:hover{
+  background:#dbeafe;
+}
+
+/* TOAST POPUP */
+#toast-container{
+  position:fixed;
+  right:20px;
+  bottom:20px;
+  z-index:99999;
+  display:flex;
+  flex-direction:column;
+  align-items:flex-end;
+  gap:10px;
+  pointer-events:none;
+}
+
+.toast-msg{
+  min-width:260px;
+  max-width:360px;
+  padding:14px 18px;
+  border-radius:12px;
+  color:#fff;
+  font-weight:600;
+  box-shadow:0 10px 25px rgba(0,0,0,0.25);
+  animation:slideInRight 0.35s ease, fadeOutRight 0.35s ease 2.65s forwards;
+}
+
+.toast-success{
+  background:#10b981;
+}
+
+.toast-error{
+  background:#ef4444;
+}
+
+.toast-info{
+  background:#3b82f6;
+}
+
+@keyframes slideInRight{
+  from{
+    opacity:0;
+    transform:translateX(60px);
+  }
+  to{
+    opacity:1;
+    transform:translateX(0);
+  }
+}
+
+@keyframes fadeOutRight{
+  to{
+    opacity:0;
+    transform:translateX(60px);
+  }
+}
+
+@media (max-width:992px){
+.left-side{ display:none; }
+}
+
+@media (max-width:768px){
+  #toast-container{
+    right:12px;
+    left:12px;
+    bottom:12px;
+    align-items:stretch;
+  }
+
+  .toast-msg{
+    min-width:auto;
+    max-width:none;
+    width:100%;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<nav class="navbar navbar-expand-lg sticky-top">
+  <div class="container">
+    <a class="navbar-brand d-flex align-items-center" href="index.html">
+      <img src="image/logo mediward.png" style="height:48px; margin-right:10px;">
+      <span class="fw-bold text-primary">MediWard</span>
+    </a>
+
+    <button class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#nav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="nav">
+      <ul class="navbar-nav ms-auto fw-semibold align-items-center">
+
+        <li class="nav-item">
+          <a class="nav-link px-3" href="index.html">
+            <i class="fa-solid fa-microchip me-1"></i>Home
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a class="nav-link px-3" href="about-us.html">
+            <i class="fa-solid fa-circle-info me-1"></i>About Us
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a class="nav-link px-3" href="compliance.html">
+            <i class="fa-solid fa-shield-halved me-1"></i>Compliance
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a class="nav-link px-3" href="contact-us.html">
+            <i class="fa-solid fa-phone me-1"></i>Contact Us
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a class="nav-link px-3 active" href="#">
+            <i class="fa-solid fa-arrow-right-to-bracket me-1"></i>Login
+          </a>
+        </li>
+
+        <li class="nav-item ms-lg-3">
+          <div class="dropdown">
+            <button class="btn btn-primary rounded-pill px-4 dropdown-toggle d-flex align-items-center" data-bs-toggle="dropdown">
+              <i class="fa-solid fa-right-to-bracket me-2"></i>
+              Signup
+            </button>
+
+            <ul class="dropdown-menu dropdown-menu-end shadow border-0 mt-2 p-2 rounded-4">
+              <li>
+                <a class="dropdown-item rounded-3 py-2" href="patient-signup.html">
+                  Patient Signup
+                </a>
+              </li>
+              <li>
+                <a class="dropdown-item rounded-3 py-2" href="staff-signup.html">
+                  Staff Signup
+                </a>
+              </li>
+            </ul>
+          </div>
+        </li>
+
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<div class="split-screen">
+
+<div class="left-side">
+<div class="mb-5">
+<img src="image/logo mediward.png" style="height:50px;filter:brightness(0) invert(1);">
+</div>
+
+<h1 class="display-4 fw-800 mb-4">
+Your Health,<br>Our Priority.
+</h1>
+
+<p class="lead opacity-75 mb-5">
+A secure clinical gateway for hospital staff to manage patient observations efficiently.
+</p>
+</div>
+
+<div class="right-side">
+<div class="auth-box">
+
+<div id="loginPane">
+<form onsubmit="handleLogin(event)">
+
+<div class="mb-3">
+<label class="small fw-bold mb-2">Email Address</label>
+<input type="email" id="loginEmail" class="form-control" required>
+</div>
+
+<div class="mb-3">
+<div class="d-flex justify-content-between">
+<label class="small fw-bold mb-2">Password</label>
+<a href="#" class="small text-primary text-decoration-none fw-bold" onclick="showForgot()">
+Forgot password?
+</a>
+</div>
+<input type="password" id="loginPass" class="form-control" required>
+</div>
+
+<button class="btn-auth" type="submit">Login</button>
+
+</form>
+</div>
+
+<div id="forgotPane" style="display:none;">
+
+<div class="text-center">
+<h5 class="fw-800">Reset Password</h5>
+<p class="small text-muted mb-4">
+Enter your email and we'll send a recovery link.
+</p>
+</div>
+
+<form onsubmit="handleForgot(event)">
+<input type="email" id="forgotEmail" class="form-control mb-3" placeholder="email@address.com" required>
+
+<button type="submit" class="btn-auth" id="forgotBtn">Send Recovery Email</button>
+
+<button type="button"
+class="btn btn-link w-100 mt-2 text-decoration-none small"
+onclick="showLogin()">
+Back to Login
+</button>
+</form>
+
+</div>
+
+<div id="forgotSuccessPane" style="display:none;">
+  <div class="success-pane text-center">
+    <div class="success-icon">
+      <i class="fa-solid fa-envelope-circle-check"></i>
+    </div>
+
+    <h5 class="fw-bold mb-2">Password reset email sent</h5>
+
+<p class="text-muted mb-2">
+  If an account exists for <strong id="sentEmailText">your email</strong>, we’ve sent a password reset link.
+</p>
+
+    <p class="small text-muted mb-4">
+      Please check your email, including your spam or junk folder, and follow the instructions.
+    </p>
+
+    <button type="button" class="btn-auth" onclick="showLogin()">
+      Back to Login
+    </button>
+
+    <button type="button" class="resend-btn" onclick="resendForgotEmail()">
+      Resend Email
+    </button>
+  </div>
+</div>
+
+</div>
+</div>
+
+</div>
+
+<div id="toast-container"></div>
+
+<script>
+const API_BASE = "https://mediwardbackend.vercel.app/auth";
+let lastForgotEmail = "";
+
+function showToast(message, type = "info") {
+  const container = document.getElementById("toast-container");
+  if (!container) return;
+
+  const toast = document.createElement("div");
+  const mappedType = type === "danger" ? "error" : type;
+  toast.className = `toast-msg toast-${mappedType}`;
+  toast.innerText = message;
+
+  container.appendChild(toast);
+
+  setTimeout(() => {
+    toast.remove();
+  }, 3000);
+}
+
+function showAlert(msg, type) {
+  showToast(msg, type === 'error' ? 'error' : 'success');
+}
+
+function hideAlert() {
+}
+
+function isUnverifiedMessage(message) {
+  if (!message) return false;
+  const msg = Array.isArray(message) ? message.join(' ').toLowerCase() : String(message).toLowerCase();
+
+  return (
+    msg.includes('not verified') ||
+    msg.includes('unverified') ||
+    msg.includes('verify') ||
+    msg.includes('inactive') ||
+    msg.includes('account not active')
+  );
+}
+
+async function triggerResendOtp(email) {
+  const response = await fetch(`${API_BASE}/resend-otp`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({ email })
+  });
+
+  const result = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    throw new Error(result.message || "Failed to resend OTP.");
+  }
+
+  return result;
+}
+
+async function handleLogin(e) {
+  e.preventDefault();
+  hideAlert();
+
+  const email = document.getElementById('loginEmail').value.trim();
+  const password = document.getElementById('loginPass').value.trim();
+
+  if (!email || !password) {
+    showAlert("Please enter email and password.", "error");
+    return;
+  }
+
+  try {
+    const res = await fetch(`${API_BASE}/login`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ email, password })
+    });
+
+    const data = await res.json().catch(() => ({}));
+
+    if (!res.ok) {
+      const message = data.message || "Login failed.";
+
+      if (isUnverifiedMessage(message)) {
+        localStorage.setItem("verificationEmail", email);
+
+        try {
+          await triggerResendOtp(email);
+          showAlert("Your account is not verified. A new OTP has been sent. Redirecting to verification page...", "success");
+        } catch (otpError) {
+          showAlert((otpError.message || "Your account is not verified. Redirecting to verification page..."), "error");
+        }
+
+        setTimeout(() => {
+          window.location.href = "verification.html";
+        }, 1200);
+
+        return;
+      }
+
+      showAlert(Array.isArray(message) ? message[0] : message, "error");
+      return;
+    }
+
+    const token = data.accessToken;
+    const user = data.user;
+
+    if (!token || !user?.role) {
+      showAlert("Login response is incomplete. Role not found.", "error");
+      return;
+    }
+
+    localStorage.setItem("mediward_token", token);
+    localStorage.setItem("mediward_user_role", user.role);
+    localStorage.setItem("mediward_user", JSON.stringify(user));
+
+    showAlert("Login successful. Redirecting...", "success");
+
+    const role = user.role;
+
+    setTimeout(() => {
+      if (role === "Nurse" || role === "NURSE") {
+        window.location.href = "nurse-dashboard.html";
+      } else if (role === "Patient" || role === "PATIENT") {
+        window.location.href = "patient-dashboard.html";
+      } else if (role === "Doctor" || role === "DOCTOR") {
+        window.location.href = "doctor-dashboard.html";
+      } else {
+        showAlert("Unknown user role: " + role, "error");
+      }
+    }, 700);
+
+  } catch (err) {
+    showAlert("Network error. Please try again.", "error");
+  }
+}
+
+async function handleForgot(e) {
+  e.preventDefault();
+  const email = document.getElementById('forgotEmail').value.trim();
+  const forgotBtn = document.getElementById('forgotBtn');
+
+  if (!email) {
+    showAlert("Please enter your email.", "error");
+    return;
+  }
+
+  try {
+    forgotBtn.disabled = true;
+    forgotBtn.textContent = "Sending...";
+
+    const response = await fetch(`${API_BASE}/forgot-password`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ email })
+    });
+
+    const result = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+      showAlert(result.message || "Failed to send reset link.", "error");
+      return;
+    }
+
+    lastForgotEmail = email;
+    showForgotSuccess();
+
+  } catch (error) {
+    showAlert("Unable to connect to server. Please try again.", "error");
+  } finally {
+    forgotBtn.disabled = false;
+    forgotBtn.textContent = "Send Recovery Email";
+  }
+}
+
+async function resendForgotEmail() {
+  if (!lastForgotEmail) {
+    showAlert("No email found to resend reset link.", "error");
+    return;
+  }
+
+  try {
+    const response = await fetch(`${API_BASE}/forgot-password`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ email: lastForgotEmail })
+    });
+
+    const result = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+      showAlert(result.message || "Failed to resend reset email.", "error");
+      return;
+    }
+
+    showAlert("Reset email sent again successfully.", "success");
+  } catch (error) {
+    showAlert("Unable to connect to server. Please try again.", "error");
+  }
+}
+
+function showForgot() {
+  hideAlert();
+  document.getElementById('loginPane').style.display = 'none';
+  document.getElementById('forgotPane').style.display = 'block';
+  document.getElementById('forgotSuccessPane').style.display = 'none';
+}
+
+function showLogin() {
+  hideAlert();
+  document.getElementById('loginPane').style.display = 'block';
+  document.getElementById('forgotPane').style.display = 'none';
+  document.getElementById('forgotSuccessPane').style.display = 'none';
+}
+
+function showForgotSuccess() {
+  hideAlert();
+
+  document.getElementById('loginPane').style.display = 'none';
+  document.getElementById('forgotPane').style.display = 'none';
+  document.getElementById('forgotSuccessPane').style.display = 'block';
+
+  // Inject the email into UI
+  const emailText = document.getElementById("sentEmailText");
+  if (emailText && lastForgotEmail) {
+    emailText.textContent = lastForgotEmail;
+  }
+}
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

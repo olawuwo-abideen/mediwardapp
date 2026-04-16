@@ -1,0 +1,2359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+      <link rel="icon" type="image/png" href="image/logo mediward.png">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MediWard Doctor Dashboard Portal</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+
+:root{
+    --primary:#1877c9;
+    --primary-dark:#145e9c;
+    --soft-bg:#f4f6f9;
+    --error:#ef4444;
+    --success:#10b981;
+    --dark:#0f172a;
+}
+
+body{
+    margin:0;
+    font-family:Arial, Helvetica, sans-serif;
+    background:var(--soft-bg);
+    display:flex;
+}
+
+/* SIDEBAR */
+.sidebar{
+    width:240px;
+    background:#f1f1f1;
+    height:100vh;
+    padding:20px;
+    border-right:1px solid #ddd;
+    display:flex;
+    flex-direction:column;
+    justify-content:space-between;
+    position:fixed;
+    left:0;
+    top:0;
+    overflow-y:auto;
+}
+
+.sidebar h5{
+    color:var(--primary);
+    font-weight:bold;
+}
+
+.sidebar a{
+    display:block;
+    padding:10px;
+    margin:6px 0;
+    color:#333;
+    text-decoration:none;
+    border-radius:6px;
+    font-size:14px;
+    cursor:pointer;
+}
+
+.sidebar a.active,
+.sidebar a:hover{
+    background:var(--primary);
+    color:white;
+}
+
+.logout{
+    background:#dc3545;
+    color:white;
+    text-align:center;
+    padding:10px;
+    border-radius:6px;
+    text-decoration:none;
+    cursor:pointer;
+}
+
+/* MAIN */
+.main{
+    flex:1;
+    padding:30px;
+    margin-left:240px;
+    width:calc(100% - 240px);
+    padding-bottom:70px;
+}
+
+/* HEADER */
+.header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:20px;
+    flex-wrap:wrap;
+    gap:15px;
+}
+
+.header h4{
+    margin:0;
+}
+
+.timebox{
+    text-align:right;
+    font-size:14px;
+}
+
+/* CARDS */
+.stat-card,
+.card-box{
+    background:white;
+    padding:20px;
+    border-radius:14px;
+    box-shadow:0 2px 10px rgba(0,0,0,0.05);
+    border:1px solid #e5e7eb;
+}
+
+.section{
+    display:none;
+}
+
+.section.active{
+    display:block;
+}
+
+/* FOOTER */
+.footer{
+    position:fixed;
+    bottom:0;
+    left:240px;
+    right:0;
+    background:var(--primary);
+    color:white;
+    padding:6px;
+    font-size:12px;
+    z-index:10;
+}
+
+/* FORM */
+.form-control,
+.form-select{
+    border-radius:12px;
+    padding:12px;
+    border:1px solid #e2e8f0;
+    font-size:14px;
+}
+
+.btn-update{
+    background:var(--primary);
+    color:white;
+    border:none;
+    padding:12px;
+    border-radius:12px;
+    width:100%;
+    font-weight:600;
+    transition:0.3s;
+}
+
+.btn-update:hover{
+    background:var(--primary-dark);
+    color:white;
+}
+
+.alert-custom{
+    display:none;
+    border-radius:12px;
+    padding:12px;
+    font-size:14px;
+    font-weight:600;
+    margin-bottom:20px;
+}
+
+.profile-card,
+.password-wrapper{
+    width:100%;
+    max-width:100%;
+    padding:30px;
+}
+
+.password-wrapper{
+    background:linear-gradient(135deg, #eff6ff, #dbeafe);
+    border:1px solid #bfdbfe;
+}
+
+.password-wrapper h3{
+    color:#1e3a8a;
+    font-weight:700;
+}
+
+.password-wrapper .form-label{
+    color:#1e3a8a;
+    font-weight:600;
+}
+
+.password-wrapper .form-control{
+    background:white;
+    border:1px solid #cbd5e1;
+    color:#0f172a;
+}
+
+.password-wrapper .form-control:focus{
+    border-color:#60a5fa;
+    box-shadow:0 0 0 0.2rem rgba(37,99,235,0.15);
+}
+
+.message{
+    font-size:14px;
+    margin-bottom:15px;
+    min-height:20px;
+    font-weight:600;
+}
+
+.loading-box{
+    position:fixed;
+    inset:0;
+    background:rgba(255,255,255,0.8);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    z-index:9999;
+    font-weight:700;
+    color:#2563eb;
+}
+
+.action-card{
+    overflow:hidden;
+    padding:0;
+}
+
+.action-card .card-header-custom{
+    background:#2563eb;
+    color:white;
+    padding:14px 18px;
+    border-radius:12px 12px 0 0;
+    font-weight:bold;
+}
+
+.action-card .card-body{
+    padding:20px;
+}
+
+#admitAlertBox,
+#dischargeAlertBox,
+#transferAlertBox,
+#appointmentAlertBox,
+#alertMsg,
+#passwordMessage{
+    display:none !important;
+}
+
+.table-responsive{
+    overflow-x:auto;
+}
+
+/* TOAST POPUP */
+#toast-container{
+    position:fixed;
+    right:20px;
+    bottom:20px;
+    z-index:99999;
+    display:flex;
+    flex-direction:column;
+    align-items:flex-end;
+    gap:10px;
+    pointer-events:none;
+}
+
+.toast-msg{
+    min-width:260px;
+    max-width:360px;
+    padding:14px 18px;
+    border-radius:12px;
+    color:#fff;
+    font-weight:600;
+    box-shadow:0 10px 25px rgba(0,0,0,0.25);
+    animation:slideInRight 0.35s ease, fadeOutRight 0.35s ease 2.65s forwards;
+}
+
+.toast-success{
+    background:#10b981;
+}
+
+.toast-error{
+    background:#ef4444;
+}
+
+.toast-info{
+    background:#3b82f6;
+}
+
+@keyframes slideInRight{
+    from{
+        opacity:0;
+        transform:translateX(60px);
+    }
+    to{
+        opacity:1;
+        transform:translateX(0);
+    }
+}
+
+@keyframes fadeOutRight{
+    to{
+        opacity:0;
+        transform:translateX(60px);
+    }
+}
+
+@media (max-width:768px){
+    body{
+        display:block;
+    }
+
+    .sidebar{
+        position:relative;
+        width:100%;
+        height:auto;
+    }
+
+    .main{
+        margin-left:0;
+        width:100%;
+        padding:20px;
+        padding-bottom:80px;
+    }
+
+    .footer{
+        left:0;
+    }
+
+    .timebox{
+        text-align:left;
+    }
+
+    #toast-container{
+        right:12px;
+        left:12px;
+        bottom:12px;
+        align-items:stretch;
+    }
+
+    .toast-msg{
+        min-width:auto;
+        max-width:none;
+        width:100%;
+    }
+}
+</style>
+</head>
+
+<body>
+<div id="wardViewModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,.45); z-index:9000; align-items:center; justify-content:center;">
+  <div style="background:white; padding:25px; border-radius:12px; width:90%; max-width:700px; max-height:80vh; overflow:auto;">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h5 id="wardViewTitle">Ward Patients</h5>
+      <button class="btn btn-sm btn-danger" onclick="closeWardView()">Close</button>
+    </div>
+
+    <table class="table table-sm">
+      <thead>
+        <tr>
+          <th>First Name</th>
+          <th>Last Name</th>
+          <th>Email</th>
+          <th>Role</th>
+        </tr>
+      </thead>
+      <tbody id="wardPatientsTable"></tbody>
+    </table>
+  </div>
+</div>
+
+<div id="pageLoader" class="loading-box">Loading doctor portal...</div>
+
+<!-- TOAST -->
+<div id="toast-container"></div>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+    <div>
+        <h5>Doctor Dashboard</h5>
+
+        <a id="nav-dashboard" onclick="showSection('dashboard', this)">
+            <i class="fa fa-home"></i> Dashboard
+        </a>
+
+        <a id="nav-treatment" onclick="showSection('treatment', this)">
+    <i class="fa fa-notes-medical"></i> Treatment
+</a>
+
+        <a id="nav-patient-details" onclick="showSection('patient-details', this)">
+    <i class="fa fa-users"></i> Patient Details
+</a>
+
+        <a id="nav-admissions" onclick="showSection('admissions', this)">
+            <i class="fa fa-user-plus"></i> Admit Patient
+        </a>
+
+        <a id="nav-transfers" onclick="showSection('transfers', this)">
+            <i class="fa fa-random"></i> Transfer Patient
+        </a>
+
+        <a id="nav-discharges" onclick="showSection('discharges', this)">
+            <i class="fa fa-sign-out-alt"></i> Discharge Patient
+        </a>
+
+        <a id="nav-appointment" onclick="showSection('appointment', this)">
+            <i class="fa fa-calendar-plus"></i> Appointment
+        </a>
+
+        <a id="nav-ward" onclick="showSection('ward', this)">
+            <i class="fa fa-bed"></i> Ward Overview
+        </a>
+
+        <a id="nav-profile" onclick="showSection('profile', this)">
+            <i class="fa fa-user-edit"></i> Update Profile
+        </a>
+
+        <a id="nav-password" onclick="showSection('password', this)">
+            <i class="fa fa-lock"></i> Update Password
+        </a>
+    </div>
+
+    <a onclick="signOut()" class="logout">Logout</a>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="main">
+
+    <!-- DASHBOARD -->
+    <div id="dashboard" class="section">
+        <div class="header">
+            <div>
+                <h4>Welcome, <span id="username">Doctor</span></h4>
+                <small id="userRoleText" class="text-muted">Role: --</small>
+            </div>
+
+            <div class="timebox">
+                <div id="time"></div>
+                <div id="date"></div>
+            </div>
+        </div>
+
+        <div class="row g-3 mb-4">
+            <div class="col-md-4">
+                <div class="stat-card">
+                    <strong>New Admissions</strong><br>
+                    Today: 12<br>
+                    Pending: 4
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="stat-card">
+                    <strong>Ward Occupancy</strong><br>
+                    Current: 87%<br>
+                    Available Beds: 14
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="stat-card">
+                    <strong>Pending Tasks</strong><br>
+                    Total: 9<br>
+                    High Priority: 3
+                </div>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <h6>Current Patients</h6>
+
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Patient</th>
+                            <th>Ward</th>
+                            <th>Status</th>
+                            <th>Assigned Doctor</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        <tr>
+                            <td>Raj Singh</td>
+                            <td>B3</td>
+                            <td>Stable</td>
+                            <td>Dr. Patel</td>
+                        </tr>
+
+                        <tr>
+                            <td>Maria Lopez</td>
+                            <td>A2</td>
+                            <td>Under Observation</td>
+                            <td>Dr. Khan</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- PATIENT DETAILS -->
+<div id="patient-details" class="section">
+    <div class="header">
+        <h4>Patient Details</h4>
+
+        <div class="timebox">
+            <div id="time4"></div>
+            <div id="date4"></div>
+        </div>
+    </div>
+
+    <div class="card-box">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+            <h5 class="mb-0">All Patients</h5>
+            <button class="btn btn-primary btn-sm" onclick="loadPatientDetails()">Refresh</button>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>First Name</th>
+                        <th>Last Name</th>
+                        <th>Ward</th>
+                        <th>Gender</th>
+                        <th>Email</th>
+                    </tr>
+                </thead>
+                <tbody id="patientDetailsTableBody">
+                    <tr>
+                        <td colspan="5" class="text-center text-muted">Loading patients...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+
+<div id="treatment" class="section">
+    <div class="header">
+        <h4>Treatment Management</h4>
+
+        <div class="timebox">
+            <div id="time7"></div>
+            <div id="date7"></div>
+        </div>
+    </div>
+
+    <div class="card-box">
+        <div class="mb-3">
+            <label class="form-label">Select Patient</label>
+            <select id="treatmentPatientSelect" class="form-select">
+                <option value="">Loading patients...</option>
+            </select>
+        </div>
+
+        <div class="d-flex gap-2 flex-wrap mb-4">
+            <button class="btn btn-info" type="button" onclick="viewPatientTreatmentRecord()">
+                View Patient Record
+            </button>
+            <button class="btn btn-success" type="button" onclick="downloadPatientTreatmentRecord()">
+                Download Treatment Record
+            </button>
+        </div>
+
+        <hr>
+
+        <h5 class="mb-3">Create Treatment</h5>
+
+        <form id="treatmentForm">
+            <div class="mb-3">
+                <label class="form-label">Symptoms</label>
+                <textarea id="treatmentSymptoms" class="form-control" rows="3" placeholder="Enter symptoms" required></textarea>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Diagnosis</label>
+                <textarea id="treatmentDiagnosis" class="form-control" rows="3" placeholder="Enter diagnosis" required></textarea>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Medication</label>
+                <textarea id="treatmentMedication" class="form-control" rows="3" placeholder="Enter medication" required></textarea>
+            </div>
+
+            <button type="submit" class="btn-update" id="treatmentBtn">Save Treatment</button>
+        </form>
+    </div>
+
+    <div class="card-box mt-4">
+        <h5 class="mb-3">Patient Record Result</h5>
+        <div id="patientTreatmentRecordBox" class="text-muted">
+            Select a patient and click "View Patient Record".
+        </div>
+    </div>
+</div>
+
+<!-- ADMISSIONS -->
+<div id="admissions" class="section">
+    <div class="header">
+        <h4>Admit Patient</h4>
+
+        <div class="timebox">
+            <div id="time3"></div>
+            <div id="date3"></div>
+        </div>
+    </div>
+
+    <div id="admitAlertBox" class="alert"></div>
+
+    <div class="card-box admission-card">
+        <div class="card-body">
+            <form id="admitForm">
+                <div class="mb-3">
+                    <label class="form-label">Select Patient</label>
+                    <select id="patientSelect" class="form-select" required>
+                        <option value="">Loading patients...</option>
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Select Ward</label>
+                    <select id="wardSelect" class="form-select" required>
+                        <option value="">Loading wards...</option>
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Reason For Admission</label>
+                    <textarea id="reason" class="form-control" rows="3" placeholder="Enter admission reason" required></textarea>
+                </div>
+
+                <button type="submit" class="btn-update" id="admitBtn">Admit Patient</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- TRANSFERS -->
+<div id="transfers" class="section">
+    <div class="header">
+        <h4>Transfer Patient</h4>
+
+        <div class="timebox">
+            <div id="time4"></div>
+            <div id="date4"></div>
+        </div>
+    </div>
+
+    <div id="transferAlertBox" class="alert"></div>
+
+    <div class="card-box action-card">
+        <div class="card-header-custom">Transfer Patient</div>
+
+        <div class="card-body">
+            <form id="transferForm">
+                <div class="mb-3">
+                    <label class="form-label">Select Patient</label>
+                    <select id="transferPatientSelect" class="form-select" required>
+                        <option value="">Loading patients...</option>
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Select Ward</label>
+                    <select id="transferWardSelect" class="form-select" required>
+                        <option value="">Loading wards...</option>
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Reason for Transfer</label>
+                    <textarea id="transferReason" class="form-control" rows="3" placeholder="Enter reason for transfer" required></textarea>
+                </div>
+
+                <button type="submit" class="btn-update" id="transferBtn">Transfer Patient</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- DISCHARGES -->
+<div id="discharges" class="section">
+    <div class="header">
+        <h4>Discharge Patient</h4>
+
+        <div class="timebox">
+            <div id="time5"></div>
+            <div id="date5"></div>
+        </div>
+    </div>
+
+    <div id="dischargeAlertBox" class="alert"></div>
+
+    <div class="card-box action-card">
+        <div class="card-header-custom">Discharge Patient</div>
+
+        <div class="card-body">
+            <form id="dischargeForm">
+                <div class="mb-3">
+                    <label class="form-label">Select Patient</label>
+                    <select id="dischargePatientSelect" class="form-select" required>
+                        <option value="">Loading patients...</option>
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Reason for Discharge</label>
+                    <textarea id="dischargeReason" class="form-control" rows="3" placeholder="Enter reason for discharge" required></textarea>
+                </div>
+
+                <button type="submit" class="btn-update" id="dischargeBtn">Discharge Patient</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- APPOINTMENT -->
+<div id="appointment" class="section">
+    <div class="header">
+        <h4>Create Appointment Slot</h4>
+
+        <div class="timebox">
+            <div id="time6"></div>
+            <div id="date6"></div>
+        </div>
+    </div>
+
+    <div id="appointmentAlertBox" class="alert" style="display:none;"></div>
+
+    <div class="card-box action-card">
+        <div class="card-header-custom">Set Availability Slot</div>
+
+        <div class="card-body">
+            <form id="appointmentForm">
+                <div class="mb-3">
+                    <label class="form-label">Start Time</label>
+                    <input type="datetime-local" id="appointmentStartTime" class="form-control" required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">End Time</label>
+                    <input type="datetime-local" id="appointmentEndTime" class="form-control" required>
+                </div>
+
+                <button type="submit" class="btn-update" id="appointmentBtn">Create Appointment Slot</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="card-box mt-4">
+        <h5 class="mb-3">Created Appointment Slots</h5>
+
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Start Time</th>
+                        <th>End Time</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="doctorSlotsBox">
+                    <tr>
+                        <td colspan="3" class="text-center text-muted">No appointment slots created yet.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+  </div>
+
+
+<!-- WARD OVERVIEW -->
+<div id="ward" class="section">
+    <div class="header">
+        <h4>Ward Overview</h4>
+
+        <div class="timebox">
+            <div id="time2"></div>
+            <div id="date2"></div>
+        </div>
+    </div>
+
+    <div class="card-box">
+        <h5 class="mb-3">All Wards</h5>
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Bed Occupancy</th>
+                    <th>Bed Capacity</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="wardsTableBody"></tbody>
+        </table>
+    </div>
+</div>
+
+<!-- PROFILE -->
+<div id="profile" class="section">
+    <h2>Update Profile</h2>
+    <div class="card-box profile-card">
+        <div id="alertMsg" class="alert-custom"></div>
+
+        <form id="updateProfileForm">
+            <div class="mb-3">
+                <label class="form-label">First Name</label>
+                <input type="text" id="firstname" class="form-control" placeholder="John" required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Last Name</label>
+                <input type="text" id="lastname" class="form-control" placeholder="Doe" required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Date of Birth</label>
+                <input type="date" id="dob" class="form-control">
+            </div>
+
+<div style="display:flex; align-items:center;">
+    <span style="
+        padding:12px;
+        background:#e2e8f0;
+        border:1px solid #e2e8f0;
+        border-right:none;
+        border-radius:12px 0 0 12px;
+        font-size:14px;
+        white-space:nowrap;
+    ">+44</span>
+
+    <input
+        type="tel"
+        id="phonenumber"
+        class="form-control"
+        placeholder="7123456789"
+        style="border-radius:0 12px 12px 0;"
+        maxlength="10"
+        inputmode="numeric"
+    >
+</div>
+
+            <div class="mb-3">
+                <label class="form-label">Gender</label>
+                <select id="gender" class="form-select">
+                    <option value="">Select gender</option>
+                    <option value="male">Male</option>
+                    <option value="female">Female</option>
+                </select>
+            </div>
+
+            <button type="submit" class="btn-update" id="profileBtn">Update Profile</button>
+        </form>
+    </div>
+</div>
+
+<!-- PASSWORD -->
+<div id="password" class="section">
+    <div class="card-box password-wrapper">
+        <h3 class="mb-4">Change Password</h3>
+
+        <div id="passwordMessage" class="message"></div>
+
+        <form id="passwordForm">
+            <div class="mb-3">
+                <label class="form-label">Current Password</label>
+                <input type="password" id="currentPassword" class="form-control" required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">New Password</label>
+                <input type="password" id="newPassword" class="form-control" required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Confirm New Password</label>
+                <input type="password" id="confirmPassword" class="form-control" required>
+            </div>
+
+            <button type="submit" class="btn-update" id="passwordBtn">Update Password</button>
+        </form>
+    </div>
+</div>
+
+</div>
+
+<div class="footer">
+    MediWard — Intelligent Ward & Team Management System
+</div>
+
+<script>
+const API_BASE = "https://mediwardbackend.vercel.app";
+const PROFILE_ENDPOINT = `${API_BASE}/user`;
+const CHANGE_PASSWORD_ENDPOINT = `${API_BASE}/user/change-password`;
+const TRANSFER_PATIENT_ENDPOINT = `${API_BASE}/transfers`;
+const WARD_ENDPOINT = `${API_BASE}/ward`;
+const PATIENTS_ENDPOINT = `${API_BASE}/patient`;
+const ADMIT_PATIENT_ENDPOINT = (patientId) => `${API_BASE}/patient/admit/${patientId}`;
+const DISCHARGE_PATIENT_ENDPOINT = (patientId) => `${API_BASE}/patient/discharge/${patientId}`;
+const APPOINTMENT_ENDPOINT = `${API_BASE}/availabilityslot`;
+const TREATMENT_BASE_ENDPOINT = `${API_BASE}/treatment`;
+const CREATE_TREATMENT_ENDPOINT = (patientId) => `${TREATMENT_BASE_ENDPOINT}/${patientId}`;
+const GET_PATIENT_RECORD_ENDPOINT = (patientId) => `${TREATMENT_BASE_ENDPOINT}/patient-record/${patientId}`;
+const DOWNLOAD_PATIENT_RECORD_ENDPOINT = (patientId) => `${TREATMENT_BASE_ENDPOINT}/patient-record/${patientId}/download`;
+
+
+const TOKEN_KEY = "mediward_token";
+const USER_KEY = "mediward_user";
+const ROLE_KEY = "mediward_user_role";
+const DOCTOR_SECTION_KEY = "doctor_active_section";
+
+let currentUser = null;
+let createdAppointments = [];
+
+/* TOAST POPUP */
+function showToast(message, type = "info") {
+    const container = document.getElementById("toast-container");
+    if (!container) return;
+
+    const toast = document.createElement("div");
+    const mappedType = type === "danger" ? "error" : type;
+    toast.className = `toast-msg toast-${mappedType}`;
+    toast.innerText = message;
+
+    container.appendChild(toast);
+
+    setTimeout(() => {
+        toast.remove();
+    }, 3000);
+}
+
+/* SECTION SWITCH */
+function setActiveSidebar(id, clickedLink = null) {
+    document.querySelectorAll(".sidebar a").forEach(link => {
+        link.classList.remove("active");
+    });
+
+    if (clickedLink) {
+        clickedLink.classList.add("active");
+        return;
+    }
+
+    const nav = document.getElementById(`nav-${id}`);
+    if (nav) nav.classList.add("active");
+}
+
+function loadSectionData(id) {
+    if (id === "ward") {
+        loadWards();
+    }
+
+    if (id === "admissions") {
+        loadPatientOptions();
+        loadWardOptions();
+    }
+
+    if (id === "transfers") {
+        loadTransferPatientOptions();
+        loadTransferWardOptions();
+    }
+
+    if (id === "discharges") {
+        loadDischargePatientOptions();
+    }
+
+    if (id === "appointment") {
+        loadDoctorSlots();
+    }
+
+        if (id === "patient-details") {
+        loadPatientDetails();
+    }
+
+     if (id === "treatment") {
+        loadTreatmentPatientOptions();
+    }
+}
+
+function showSection(id, clickedLink = null, save = true){
+    document.querySelectorAll(".section").forEach(sec => {
+        sec.classList.remove("active");
+    });
+
+    const target = document.getElementById(id);
+    if (target) {
+        target.classList.add("active");
+    }
+
+    setActiveSidebar(id, clickedLink);
+
+    if (save) {
+        localStorage.setItem(DOCTOR_SECTION_KEY, id);
+        window.location.hash = id;
+    }
+
+    loadSectionData(id);
+}
+
+function restoreDoctorSection() {
+    const validSections = [
+        "dashboard",
+        "patient-details",
+        "admissions",
+        "transfers",
+        "discharges",
+        "treatment",
+        "appointment",
+        "ward",
+        "profile",
+        "password"
+    ];
+
+    const hashSection = window.location.hash.replace("#", "").trim();
+    const savedSection = localStorage.getItem(DOCTOR_SECTION_KEY);
+
+    let sectionToOpen = "dashboard";
+
+    if (validSections.includes(hashSection)) {
+        sectionToOpen = hashSection;
+    } else if (validSections.includes(savedSection)) {
+        sectionToOpen = savedSection;
+    }
+
+    showSection(sectionToOpen, null, false);
+}
+
+/* CLOCK */
+function updateClock(){
+    const now = new Date();
+    const time = now.toLocaleTimeString();
+    const date = now.toDateString();
+
+    const ids = [
+        ["time", "date"],
+        ["time2", "date2"],
+        ["time3", "date3"],
+        ["time4", "date4"],
+        ["time5", "date5"],
+        ["time6", "date6"],
+        ["time7", "date7"]
+    ];
+
+    ids.forEach(pair => {
+        const timeEl = document.getElementById(pair[0]);
+        const dateEl = document.getElementById(pair[1]);
+        if (timeEl) timeEl.innerText = time;
+        if (dateEl) dateEl.innerText = date;
+    });
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+/* AUTH HELPERS */
+function getToken() {
+    return localStorage.getItem(TOKEN_KEY);
+}
+
+function redirectToLogin() {
+    localStorage.removeItem(TOKEN_KEY);
+    localStorage.removeItem(USER_KEY);
+    localStorage.removeItem(ROLE_KEY);
+    localStorage.removeItem(DOCTOR_SECTION_KEY);
+    window.location.href = "login.html";
+}
+
+function signOut() {
+    localStorage.removeItem(TOKEN_KEY);
+    localStorage.removeItem(USER_KEY);
+    localStorage.removeItem(ROLE_KEY);
+    localStorage.removeItem(DOCTOR_SECTION_KEY);
+    window.location.href = "login.html";
+}
+
+function safeText(value, fallback = "--") {
+    if (value === null || value === undefined || value === "") return fallback;
+    return value;
+}
+
+
+async function fetchWithAuth(url, options = {}) {
+    const token = getToken();
+
+    if (!token) {
+        redirectToLogin();
+        return null;
+    }
+
+    const response = await fetch(url, {
+        ...options,
+        headers: {
+            ...(options.headers || {}),
+            "Authorization": `Bearer ${token}`,
+            "Content-Type": "application/json"
+        }
+    });
+
+    if (response.status === 401 || response.status === 403) {
+        redirectToLogin();
+        return null;
+    }
+
+    return response;
+}
+
+function formatDateForInput(dateString) {
+    if (!dateString) return "";
+    const date = new Date(dateString);
+    if (isNaN(date.getTime())) return "";
+
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+
+    return `${year}-${month}-${day}`;
+}
+
+function formatDisplayDate(dateString) {
+    if (!dateString) return "--";
+    const date = new Date(dateString);
+    if (isNaN(date.getTime())) return "--";
+    return date.toLocaleString();
+}
+
+function renderAppointmentTable() {
+    const tbody = document.getElementById("doctorSlotsBox");
+    if (!tbody) return;
+
+    if (!createdAppointments.length) {
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="3" class="text-center text-muted">No appointment slots created yet.</td>
+            </tr>
+        `;
+        return;
+    }
+
+    tbody.innerHTML = createdAppointments.map(slot => `
+        <tr>
+            <td>${formatDisplayDate(slot.startTime)}</td>
+            <td>${formatDisplayDate(slot.endTime)}</td>
+            <td>
+                <span class="badge ${slot.isAvailable ? 'bg-warning text-dark' : 'bg-success'}">
+                    ${slot.isAvailable ? 'pending' : 'confirmed'}
+                </span>
+            </td>
+        </tr>
+    `).join("");
+}
+
+/* OLD ALERT FUNCTIONS NOW USE TOAST */
+function showAlert(message, type = "success") {
+    showToast(message, type === "error" ? "error" : "success");
+}
+
+function showAdmitAlert(message, type = "success"){
+    showToast(message, type === "danger" ? "error" : "success");
+}
+
+function showTransferAlert(message, type = "success"){
+    showToast(message, type === "danger" ? "error" : "success");
+}
+
+function showDischargeAlert(message, type = "success"){
+    showToast(message, type === "danger" ? "error" : "success");
+}
+
+function showAppointmentAlert(message, type = "success") {
+    showToast(message, type === "danger" ? "error" : "success");
+}
+
+/* PASSWORD MESSAGE HELPERS NOW USE TOAST */
+function showSuccess(text) {
+    showToast(text, "success");
+}
+
+function showError(text) {
+    showToast(text, "error");
+}
+
+async function loadDoctorSlots() {
+    const box = document.getElementById("doctorSlotsBox");
+    if (!box) return;
+
+    box.innerHTML = `
+        <tr>
+            <td colspan="3" class="text-center text-muted">Loading slots...</td>
+        </tr>
+    `;
+
+    try {
+        const res = await fetchWithAuth(`${API_BASE}/user/my-slots`, {
+            method: "GET"
+        });
+
+        if (!res) return;
+
+        const result = await res.json();
+
+        if (!res.ok) {
+            box.innerHTML = `
+                <tr>
+                    <td colspan="3" class="text-center text-danger">
+                        ${result.message || "Failed to load slots."}
+                    </td>
+                </tr>
+            `;
+            return;
+        }
+
+        const slots = result.data || [];
+
+        if (!slots.length) {
+            box.innerHTML = `
+                <tr>
+                    <td colspan="3" class="text-center text-muted">No availability slots yet.</td>
+                </tr>
+            `;
+            return;
+        }
+
+        box.innerHTML = slots.map((slot) => {
+            const status = slot.displayStatus || (slot.isAvailable ? "pending" : "confirmed");
+            const badgeClass = status === "pending" ? "bg-warning text-dark" : "bg-success";
+
+            return `
+                <tr>
+                    <td>${formatDisplayDate(slot.startTime)}</td>
+                    <td>${formatDisplayDate(slot.endTime)}</td>
+                    <td><span class="badge ${badgeClass}">${status}</span></td>
+                </tr>
+            `;
+        }).join("");
+
+    } catch (error) {
+        console.error("Load doctor slots error:", error);
+        box.innerHTML = `
+            <tr>
+                <td colspan="3" class="text-center text-danger">Network error loading slots.</td>
+            </tr>
+        `;
+    }
+}
+
+async function loadWards() {
+    try {
+        const res = await fetchWithAuth(`${WARD_ENDPOINT}?page=1&pageSize=50`, {
+            method: "GET"
+        });
+
+        if (!res) return;
+
+        if (!res.ok) {
+            document.getElementById("wardsTableBody").innerHTML =
+                `<tr><td colspan="4" class="text-center text-danger">Failed to load wards.</td></tr>`;
+            showToast("Failed to load wards.", "error");
+            return;
+        }
+
+        const data = await res.json();
+        const wards = data.data || [];
+
+        if (!wards.length) {
+            document.getElementById("wardsTableBody").innerHTML =
+                `<tr><td colspan="4" class="text-center text-muted">No wards found.</td></tr>`;
+            return;
+        }
+
+        document.getElementById("wardsTableBody").innerHTML = wards.map(w => `
+            <tr>
+                <td>${w.name ?? "--"}</td>
+                <td>${w.bedoccupancy ?? 0}</td>
+                <td>${w.bedcapacity ?? 0}</td>
+                <td>
+                    <button class="btn btn-sm btn-info" onclick="viewWard('${w.id}', '${w.name}')">View</button>
+                </td>
+            </tr>
+        `).join("");
+
+    } catch (error) {
+        console.error("Load wards error:", error);
+        document.getElementById("wardsTableBody").innerHTML =
+            `<tr><td colspan="4" class="text-center text-danger">Network error loading wards.</td></tr>`;
+        showToast("Network error loading wards.", "error");
+    }
+}
+
+async function loadTransferPatientOptions() {
+    const select = document.getElementById("transferPatientSelect");
+    if (!select) return;
+
+    try {
+        select.innerHTML = `<option value="">Loading admitted patients...</option>`;
+
+        const res = await fetchWithAuth(`${API_BASE}/patient/admitted`, {
+            method: "GET"
+        });
+
+        if (!res) return;
+
+        const data = await res.json();
+        console.log("Transfer admitted patients response:", data);
+
+        if (!res.ok) {
+            select.innerHTML = `<option value="">Failed to load admitted patients</option>`;
+            showToast(data.message || "Failed to load admitted patients.", "error");
+            return;
+        }
+
+        const admissions = data.data || [];
+
+        if (!admissions.length) {
+            select.innerHTML = `<option value="">No admitted patients found</option>`;
+            return;
+        }
+
+        select.innerHTML = `
+            <option value="">Select Patient</option>
+            ${admissions.map(item => `
+                <option value="${item.id || ""}">
+                    ${item.firstname || ""} ${item.lastname || ""} - ${item.email || ""}
+                </option>
+            `).join("")}
+        `;
+    } catch (error) {
+        console.error("Failed to load transfer patients:", error);
+        select.innerHTML = `<option value="">Network error loading admitted patients</option>`;
+        showToast("Network error loading admitted patients.", "error");
+    }
+}
+
+
+async function loadTransferWardOptions() {
+    const select = document.getElementById("transferWardSelect");
+    if (!select) return;
+
+    try {
+        select.innerHTML = `<option value="">Loading wards...</option>`;
+
+        const res = await fetchWithAuth(`${WARD_ENDPOINT}?page=1&pageSize=100`, {
+            method: "GET"
+        });
+
+        if (!res) return;
+
+        const data = await res.json();
+
+        if (!res.ok) {
+            select.innerHTML = `<option value="">Failed to load wards</option>`;
+            showToast("Failed to load wards.", "error");
+            return;
+        }
+
+        const wards = data.data || [];
+
+        if (!wards.length) {
+            select.innerHTML = `<option value="">No wards found</option>`;
+            return;
+        }
+
+        select.innerHTML = `
+            <option value="">Select Ward</option>
+            ${wards.map(w => `
+                <option value="${w.id}">
+                    ${w.name ?? "Unnamed Ward"} (${w.bedoccupancy ?? 0}/${w.bedcapacity ?? 0})
+                </option>
+            `).join("")}
+        `;
+    } catch (error) {
+        console.error("Failed to load transfer wards:", error);
+        select.innerHTML = `<option value="">Network error loading wards</option>`;
+        showToast("Network error loading wards.", "error");
+    }
+}
+
+async function loadDischargePatientOptions() {
+    const select = document.getElementById("dischargePatientSelect");
+    if (!select) return;
+
+    try {
+        select.innerHTML = `<option value="">Loading admitted patients...</option>`;
+
+        const res = await fetchWithAuth(`${API_BASE}/patient/admitted`, {
+            method: "GET"
+        });
+
+        if (!res) return;
+
+        const data = await res.json();
+        console.log("Discharge admitted patients response:", data);
+
+        if (!res.ok) {
+            select.innerHTML = `<option value="">Failed to load admitted patients</option>`;
+            showToast(data.message || "Failed to load admitted patients.", "error");
+            return;
+        }
+
+        const admissions = data.data || [];
+
+        if (!admissions.length) {
+            select.innerHTML = `<option value="">No admitted patients found</option>`;
+            return;
+        }
+
+        select.innerHTML = `
+            <option value="">Select Admitted Patient</option>
+            ${admissions.map(item => `
+                <option value="${item.id || ""}">
+                    ${item.firstname || ""} ${item.lastname || ""} - ${item.email || ""}
+                </option>
+            `).join("")}
+        `;
+    } catch (error) {
+        console.error("Failed to load admitted patients:", error);
+        select.innerHTML = `<option value="">Network error loading admitted patients</option>`;
+        showToast("Network error loading admitted patients.", "error");
+    }
+}
+
+
+async function viewWard(id, name) {
+    try {
+        const res = await fetchWithAuth(`${WARD_ENDPOINT}/${id}`, {
+            method: "GET"
+        });
+
+        if (!res) return;
+
+        const data = await res.json();
+
+        if (!res.ok) {
+            showToast(data.message || "Failed to load ward", "error");
+            return;
+        }
+
+        const ward = data.ward || data.data || data;
+        const patients = ward.patients || ward.users || [];
+
+        document.getElementById("wardViewTitle").innerText = `${ward.name || name} Patients`;
+
+        if (!patients.length) {
+            document.getElementById("wardPatientsTable").innerHTML =
+                `<tr><td colspan="4" class="text-center text-muted">No patients in this ward</td></tr>`;
+        } else {
+            document.getElementById("wardPatientsTable").innerHTML = patients.map(p => `
+                <tr>
+                    <td>${p.firstname ?? ""}</td>
+                    <td>${p.lastname ?? ""}</td>
+                    <td>${p.email ?? ""}</td>
+                    <td>${p.role ?? ""}</td>
+                </tr>
+            `).join("");
+        }
+
+        document.getElementById("wardViewModal").style.display = "flex";
+
+    } catch (error) {
+        console.error("Ward view error:", error);
+        showToast("Network error while loading ward.", "error");
+    }
+}
+
+function closeWardView() {
+    document.getElementById("wardViewModal").style.display = "none";
+}
+
+/* LOAD CURRENT USER */
+async function loadCurrentUser() {
+    try {
+        const res = await fetchWithAuth(PROFILE_ENDPOINT, { method: "GET" });
+        if (!res) return;
+
+        const data = await res.json();
+
+        if (!res.ok) {
+            redirectToLogin();
+            return;
+        }
+
+        currentUser = data;
+        localStorage.setItem(USER_KEY, JSON.stringify(data));
+
+        const firstname = safeText(data.firstname, "Doctor");
+        const lastname = safeText(data.lastname, "");
+        const role = safeText(data.role, localStorage.getItem(ROLE_KEY) || "--");
+
+        document.getElementById("username").textContent = `${firstname} ${lastname}`.trim();
+        document.getElementById("userRoleText").textContent = `Role: ${role}`;
+
+        document.getElementById("firstname").value = data.firstname || "";
+        document.getElementById("lastname").value = data.lastname || "";
+        document.getElementById("dob").value = data.dob ? formatDateForInput(data.dob) : "";
+        document.getElementById("phonenumber").value = data.phonenumber
+    ? data.phonenumber.replace(/^\+44/, "")
+    : "";
+        document.getElementById("gender").value = data.gender || "";
+    } catch (error) {
+        redirectToLogin();
+    }
+}
+
+/* UPDATE PROFILE */
+document.getElementById("updateProfileForm").addEventListener("submit", async function(e) {
+    e.preventDefault();
+
+    const profileBtn = document.getElementById("profileBtn");
+    const firstname = document.getElementById("firstname").value.trim();
+    const lastname = document.getElementById("lastname").value.trim();
+    const dob = document.getElementById("dob").value;
+    const phonenumber = document.getElementById("phonenumber").value.trim();
+    const gender = document.getElementById("gender").value;
+
+    if (!firstname || !lastname) {
+        showAlert("First name and last name are required.", "error");
+        return;
+    }
+
+if (phonenumber) {
+    const phoneRegex = /^[0-9]{10}$/;
+    if (!phoneRegex.test(phonenumber)) {
+        showAlert("Phone number must be 10 digits after +44.", "error");
+        return;
+    }
+}
+
+    const updateData = {
+        firstname,
+        lastname,
+        dob,
+        phonenumber: phonenumber ? `+44${phonenumber}` : "",
+        gender
+    };
+
+    try {
+        profileBtn.disabled = true;
+        profileBtn.textContent = "Updating...";
+
+        const res = await fetchWithAuth(PROFILE_ENDPOINT, {
+            method: "PUT",
+            body: JSON.stringify(updateData)
+        });
+
+        if (!res) return;
+
+        const data = await res.json();
+
+        if (!res.ok) {
+            showAlert(data.message || "Profile update failed.", "error");
+            return;
+        }
+
+        showAlert(data.message || "Profile updated successfully", "success");
+
+        if (data.user) {
+            currentUser = data.user;
+            localStorage.setItem(USER_KEY, JSON.stringify(data.user));
+
+            const firstname = safeText(data.user.firstname, "Doctor");
+            const lastname = safeText(data.user.lastname, "");
+            const role = safeText(data.user.role, localStorage.getItem(ROLE_KEY) || "--");
+
+            document.getElementById("username").textContent = `${firstname} ${lastname}`.trim();
+            document.getElementById("userRoleText").textContent = `Role: ${role}`;
+
+            document.getElementById("firstname").value = data.user.firstname || "";
+            document.getElementById("lastname").value = data.user.lastname || "";
+            document.getElementById("dob").value = data.user.dob ? formatDateForInput(data.user.dob) : "";
+            document.getElementById("phonenumber").value = data.user.phonenumber || "";
+            document.getElementById("gender").value = data.user.gender || "";
+        }
+    } catch (error) {
+        console.error("Update profile error:", error);
+        showAlert("Network error while updating profile.", "error");
+    } finally {
+        profileBtn.disabled = false;
+        profileBtn.textContent = "Update Profile";
+    }
+});
+
+/* CHANGE PASSWORD */
+document.getElementById("passwordForm").addEventListener("submit", async function(e){
+    e.preventDefault();
+
+    const passwordBtn = document.getElementById("passwordBtn");
+    const currentPassword = document.getElementById("currentPassword").value.trim();
+    const newPassword = document.getElementById("newPassword").value.trim();
+    const confirmPassword = document.getElementById("confirmPassword").value.trim();
+
+    if (!currentPassword || !newPassword || !confirmPassword) {
+        showError("All password fields are required");
+        return;
+    }
+
+    if (newPassword !== confirmPassword) {
+        showError("New passwords do not match");
+        return;
+    }
+
+    if (newPassword.length < 6) {
+        showError("New password must be at least 6 characters");
+        return;
+    }
+
+    try {
+        passwordBtn.disabled = true;
+        passwordBtn.textContent = "Updating...";
+
+        const res = await fetchWithAuth(CHANGE_PASSWORD_ENDPOINT, {
+            method: "POST",
+            body: JSON.stringify({
+                currentPassword,
+                newPassword
+            })
+        });
+
+        if (!res) return;
+
+        const data = await res.json();
+
+        if (!res.ok) {
+            showError(data.message || "Password change failed");
+            return;
+        }
+
+        showSuccess(data.message || "Password updated successfully");
+        document.getElementById("passwordForm").reset();
+
+    } catch (err) {
+        showError("Network error");
+    } finally {
+        passwordBtn.disabled = false;
+        passwordBtn.textContent = "Update Password";
+    }
+});
+
+
+async function downloadPatientTreatmentRecord() {
+    const patientId = document.getElementById("treatmentPatientSelect").value;
+
+    if (!patientId) {
+        showToast("Please select a patient first.", "error");
+        return;
+    }
+
+    try {
+        const token = getToken();
+
+        if (!token) {
+            redirectToLogin();
+            return;
+        }
+
+        const res = await fetch(DOWNLOAD_PATIENT_RECORD_ENDPOINT(patientId), {
+            method: "GET",
+            headers: {
+                "Authorization": `Bearer ${token}`
+            }
+        });
+
+        if (res.status === 401 || res.status === 403) {
+            redirectToLogin();
+            return;
+        }
+
+        if (!res.ok) {
+            let errorMessage = "Failed to download treatment record.";
+            try {
+                const errData = await res.json();
+                errorMessage = errData.message || errorMessage;
+            } catch (_) {}
+            showToast(errorMessage, "error");
+            return;
+        }
+
+        const blob = await res.blob();
+        const downloadUrl = window.URL.createObjectURL(blob);
+
+        const contentDisposition = res.headers.get("Content-Disposition");
+        let filename = "patient-treatment-record.csv";
+
+        if (contentDisposition) {
+            const match = contentDisposition.match(/filename="?([^"]+)"?/);
+            if (match && match[1]) {
+                filename = match[1];
+            }
+        }
+
+        const link = document.createElement("a");
+        link.href = downloadUrl;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+
+        window.URL.revokeObjectURL(downloadUrl);
+
+        showToast("Treatment record downloaded successfully.", "success");
+    } catch (error) {
+        console.error("Download treatment record error:", error);
+        showToast("Network error while downloading treatment record.", "error");
+    }
+}
+
+async function loadTreatmentPatientOptions() {
+    const select = document.getElementById("treatmentPatientSelect");
+    if (!select) return;
+
+    try {
+        select.innerHTML = `<option value="">Loading patients...</option>`;
+
+const res = await fetchWithAuth(`${API_BASE}/patient/admitted`, {
+    method: "GET"
+});
+        if (!res) return;
+
+        const data = await res.json();
+
+        if (!res.ok) {
+            select.innerHTML = `<option value="">Failed to load patients</option>`;
+            showToast(data.message || "Failed to load patients.", "error");
+            return;
+        }
+
+        const patients = data.data || [];
+
+        if (!patients.length) {
+            select.innerHTML = `<option value="">No patients found</option>`;
+            return;
+        }
+
+        select.innerHTML = `
+            <option value="">Select Patient</option>
+            ${patients.map(patient => `
+                <option value="${patient.id}">
+                    ${patient.firstname ?? ""} ${patient.lastname ?? ""} - ${patient.email ?? ""}
+                </option>
+            `).join("")}
+        `;
+    } catch (error) {
+        console.error("Load treatment patients error:", error);
+        select.innerHTML = `<option value="">Network error loading patients</option>`;
+        showToast("Network error loading patients.", "error");
+    }
+}
+
+async function loadPatientOptions() {
+    const select = document.getElementById("patientSelect");
+    if (!select) return;
+
+    try {
+        select.innerHTML = `<option value="">Loading patients...</option>`;
+
+        const [patientsRes, admittedRes] = await Promise.all([
+            fetchWithAuth(`${PATIENTS_ENDPOINT}?page=1&pageSize=100`, {
+                method: "GET"
+            }),
+            fetchWithAuth(`${API_BASE}/patient/admitted`, {
+                method: "GET"
+            })
+        ]);
+
+        if (!patientsRes || !admittedRes) return;
+
+        const patientsData = await patientsRes.json();
+        const admittedData = await admittedRes.json();
+
+        if (!patientsRes.ok) {
+            select.innerHTML = `<option value="">Failed to load patients</option>`;
+            showToast(patientsData.message || "Failed to load patients.", "error");
+            return;
+        }
+
+        if (!admittedRes.ok) {
+            select.innerHTML = `<option value="">Failed to load admitted patients</option>`;
+            showToast(admittedData.message || "Failed to load admitted patients.", "error");
+            return;
+        }
+
+        const allPatients = patientsData.data || [];
+        const admittedPatients = admittedData.data || [];
+
+        const admittedIds = new Set(admittedPatients.map(patient => patient.id));
+
+        const availablePatients = allPatients.filter(patient => !admittedIds.has(patient.id));
+
+        if (!availablePatients.length) {
+            select.innerHTML = `<option value="">No available patients to admit</option>`;
+            return;
+        }
+
+        select.innerHTML = `
+            <option value="">Select Patient</option>
+            ${availablePatients.map(patient => `
+                <option value="${patient.id}">
+                    ${patient.firstname ?? ""} ${patient.lastname ?? ""} - ${patient.email ?? ""}
+                </option>
+            `).join("")}
+        `;
+    } catch (error) {
+        console.error("Failed to load patient options:", error);
+        select.innerHTML = `<option value="">Network error loading patients</option>`;
+        showToast("Network error loading patients.", "error");
+    }
+}
+
+document.getElementById("appointmentForm").addEventListener("submit", async function(e) {
+    e.preventDefault();
+
+    const appointmentBtn = document.getElementById("appointmentBtn");
+    const startTimeValue = document.getElementById("appointmentStartTime").value;
+    const endTimeValue = document.getElementById("appointmentEndTime").value;
+
+    if (!startTimeValue || !endTimeValue) {
+        showAppointmentAlert("Start time and end time are required", "danger");
+        return;
+    }
+
+    const startTime = new Date(startTimeValue);
+    const endTime = new Date(endTimeValue);
+
+    if (isNaN(startTime.getTime()) || isNaN(endTime.getTime())) {
+        showAppointmentAlert("Please enter valid date and time values", "danger");
+        return;
+    }
+
+    if (endTime <= startTime) {
+        showAppointmentAlert("End time must be after start time", "danger");
+        return;
+    }
+
+    const payload = {
+        startTime: startTime.toISOString(),
+        endTime: endTime.toISOString(),
+        isAvailable: true
+    };
+
+    try {
+        appointmentBtn.disabled = true;
+        appointmentBtn.textContent = "Creating...";
+
+        const res = await fetchWithAuth(APPOINTMENT_ENDPOINT, {
+            method: "POST",
+            body: JSON.stringify(payload)
+        });
+
+        if (!res) return;
+
+        const data = await res.json();
+
+        if (!res.ok) {
+            showAppointmentAlert(data.message || "Failed to create appointment slot", "danger");
+            return;
+        }
+
+        showAppointmentAlert(data.message || "Availability slot created successfully", "success");
+        document.getElementById("appointmentForm").reset();
+
+        if (data.availability) {
+            createdAppointments.unshift(data.availability);
+            renderAppointmentTable();
+        }
+
+    } catch (error) {
+        console.error("Create appointment error:", error);
+        showAppointmentAlert("Network error while creating appointment slot", "danger");
+    } finally {
+        appointmentBtn.disabled = false;
+        appointmentBtn.textContent = "Create Appointment Slot";
+    }
+});
+
+async function loadWardOptions() {
+    const select = document.getElementById("wardSelect");
+    if (!select) return;
+
+    try {
+        select.innerHTML = `<option value="">Loading wards...</option>`;
+
+        const res = await fetchWithAuth(`${WARD_ENDPOINT}?page=1&pageSize=100`, {
+            method: "GET"
+        });
+
+        if (!res) return;
+
+        const data = await res.json();
+
+        if (!res.ok) {
+            select.innerHTML = `<option value="">Failed to load wards</option>`;
+            showToast("Failed to load wards.", "error");
+            return;
+        }
+
+        const wards = data.data || [];
+
+        if (!wards.length) {
+            select.innerHTML = `<option value="">No wards found</option>`;
+            return;
+        }
+
+        select.innerHTML = `
+            <option value="">Select Ward</option>
+            ${wards.map(w => `
+                <option value="${w.id}">
+                    ${w.name ?? "Unnamed Ward"} (${w.bedoccupancy ?? 0}/${w.bedcapacity ?? 0})
+                </option>
+            `).join("")}
+        `;
+    } catch (error) {
+        console.error("Failed to load wards:", error);
+        select.innerHTML = `<option value="">Network error loading wards</option>`;
+        showToast("Network error loading wards.", "error");
+    }
+}
+
+/* ADMIT PATIENT */
+document.getElementById("admitForm").addEventListener("submit", async function(e){
+    e.preventDefault();
+
+    const admitBtn = document.getElementById("admitBtn");
+    const patientId = document.getElementById("patientSelect").value;
+    const wardId = document.getElementById("wardSelect").value;
+    const reasonforadmission = document.getElementById("reason").value.trim();
+
+    if (!patientId || !wardId || !reasonforadmission) {
+        showAdmitAlert("All admission fields are required", "danger");
+        return;
+    }
+
+    const payload = {
+        wardId,
+        reasonforadmission
+    };
+
+    try {
+        admitBtn.disabled = true;
+        admitBtn.textContent = "Admitting...";
+
+        const res = await fetchWithAuth(ADMIT_PATIENT_ENDPOINT(patientId), {
+            method: "POST",
+            body: JSON.stringify(payload)
+        });
+
+        if (!res) return;
+
+        const data = await res.json();
+
+        if (!res.ok) {
+            showAdmitAlert(data.message || "Failed to admit patient", "danger");
+            return;
+        }
+
+        showAdmitAlert(data.message || "Patient admitted successfully.", "success");
+        this.reset();
+
+        loadPatientOptions();
+        loadWardOptions();
+        loadWards();
+
+    } catch (error) {
+        console.error("Admit patient error:", error);
+        showAdmitAlert("Network error while admitting patient", "danger");
+    } finally {
+        admitBtn.disabled = false;
+        admitBtn.textContent = "Admit Patient";
+    }
+});
+
+/* TRANSFER PATIENT */
+document.getElementById("transferForm").addEventListener("submit", async function(e){
+    e.preventDefault();
+
+    const transferBtn = document.getElementById("transferBtn");
+    const patientId = document.getElementById("transferPatientSelect").value;
+    const transferto = document.getElementById("transferWardSelect").value;
+    const reason = document.getElementById("transferReason").value.trim();
+
+    if (!patientId || !transferto || !reason) {
+        showTransferAlert("All transfer fields are required", "danger");
+        return;
+    }
+
+    const payload = {
+        patientId,
+        transferto,
+        reason
+    };
+
+    try {
+        transferBtn.disabled = true;
+        transferBtn.textContent = "Transferring...";
+
+        const res = await fetchWithAuth(TRANSFER_PATIENT_ENDPOINT, {
+            method: "POST",
+            body: JSON.stringify(payload)
+        });
+
+        if (!res) return;
+
+        const data = await res.json();
+
+        if (!res.ok) {
+            showTransferAlert(data.message || "Failed to transfer patient", "danger");
+            return;
+        }
+
+        showTransferAlert(data.message || "Patient transferred successfully", "success");
+        this.reset();
+
+        loadTransferPatientOptions();
+        loadTransferWardOptions();
+        loadWards();
+
+    } catch (error) {
+        console.error("Transfer error:", error);
+        showTransferAlert("Network error while transferring patient", "danger");
+    } finally {
+        transferBtn.disabled = false;
+        transferBtn.textContent = "Transfer Patient";
+    }
+});
+
+
+
+document.getElementById("treatmentForm").addEventListener("submit", async function(e) {
+    e.preventDefault();
+
+    const patientId = document.getElementById("treatmentPatientSelect").value;
+    const symptoms = document.getElementById("treatmentSymptoms").value.trim();
+    const diagnosis = document.getElementById("treatmentDiagnosis").value.trim();
+    const medication = document.getElementById("treatmentMedication").value.trim();
+    const treatmentBtn = document.getElementById("treatmentBtn");
+
+    if (!patientId) {
+        showToast("Please select a patient first.", "error");
+        return;
+    }
+
+    if (!symptoms || !diagnosis || !medication) {
+        showToast("All treatment fields are required.", "error");
+        return;
+    }
+
+    try {
+        treatmentBtn.disabled = true;
+        treatmentBtn.textContent = "Saving...";
+
+        const res = await fetchWithAuth(CREATE_TREATMENT_ENDPOINT(patientId), {
+            method: "POST",
+            body: JSON.stringify({
+                symptoms,
+                diagnosis,
+                medication
+            })
+        });
+
+        if (!res) return;
+
+        const data = await res.json();
+
+        if (!res.ok) {
+            showToast(data.message || "Failed to create treatment.", "error");
+            return;
+        }
+
+        showToast(data.message || "Treatment created successfully.", "success");
+        document.getElementById("treatmentForm").reset();
+
+        document.getElementById("treatmentPatientSelect").value = patientId;
+        await viewPatientTreatmentRecord();
+
+    } catch (error) {
+        console.error("Create treatment error:", error);
+        showToast("Network error while creating treatment.", "error");
+    } finally {
+        treatmentBtn.disabled = false;
+        treatmentBtn.textContent = "Save Treatment";
+    }
+});
+
+
+
+async function loadPatientDetails() {
+    const tbody = document.getElementById("patientDetailsTableBody");
+    if (!tbody) return;
+
+    try {
+        tbody.innerHTML = `<tr><td colspan="5" class="text-center text-muted">Loading patients...</td></tr>`;
+
+        const res = await fetchWithAuth(`${PATIENTS_ENDPOINT}?page=1&pageSize=100`, {
+            method: "GET"
+        });
+
+        if (!res) return;
+
+        const result = await res.json();
+
+        if (!res.ok) {
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="5" class="text-center text-danger">
+                        ${result.message || "Failed to load patients"}
+                    </td>
+                </tr>
+            `;
+            return;
+        }
+
+        const patients = result.data || [];
+
+        if (!patients.length) {
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="5" class="text-center text-muted">
+                        No patients found.
+                    </td>
+                </tr>
+            `;
+            return;
+        }
+
+        tbody.innerHTML = patients.map(patient => `
+            <tr>
+                <td>${safeText(patient.firstname)}</td>
+                <td>${safeText(patient.lastname)}</td>
+                <td>${safeText(patient.ward?.name)}</td>
+                <td>${safeText(patient.gender)}</td>
+                <td>${safeText(patient.email)}</td>
+            </tr>
+        `).join("");
+
+    } catch (error) {
+        console.error("Load patient details error:", error);
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="5" class="text-center text-danger">
+                    Network error loading patients.
+                </td>
+            </tr>
+        `;
+    }
+}
+
+
+async function viewPatientTreatmentRecord() {
+    const patientId = document.getElementById("treatmentPatientSelect").value;
+    const box = document.getElementById("patientTreatmentRecordBox");
+
+    if (!patientId) {
+        showToast("Please select a patient first.", "error");
+        return;
+    }
+
+    box.innerHTML = `<div class="text-muted">Loading patient record...</div>`;
+
+    // scroll down immediately to result area
+    box.closest(".card-box")?.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+    });
+
+    try {
+        const res = await fetchWithAuth(GET_PATIENT_RECORD_ENDPOINT(patientId), {
+            method: "GET"
+        });
+
+        if (!res) return;
+
+        const data = await res.json();
+
+        if (!res.ok) {
+            box.innerHTML = `<div class="text-danger">${data.message || "Failed to load patient record."}</div>`;
+
+            box.closest(".card-box")?.scrollIntoView({
+                behavior: "smooth",
+                block: "start"
+            });
+            return;
+        }
+
+        const treatments = data.treatments || data.data?.treatments || data.record?.treatments || [];
+
+        if (!treatments.length) {
+            box.innerHTML = `<div class="text-muted">No treatment record found for this patient.</div>`;
+
+            box.closest(".card-box")?.scrollIntoView({
+                behavior: "smooth",
+                block: "start"
+            });
+            return;
+        }
+
+        box.innerHTML = `
+            <div class="table-responsive">
+                <table class="table table-bordered">
+                    <thead>
+                        <tr>
+                            <th>S/N</th>
+                            <th>Symptoms</th>
+                            <th>Diagnosis</th>
+                            <th>Medication</th>
+                            <th>Prescription Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${treatments.map((item, index) => `
+                            <tr>
+                                <td>${index + 1}</td>
+                                <td>${item.symptoms ?? "-"}</td>
+                                <td>${item.diagnosis ?? "-"}</td>
+                                <td>${item.medication ?? "-"}</td>
+                                <td>${formatDisplayDate(item.prescriptiondate)}</td>
+                            </tr>
+                        `).join("")}
+                    </tbody>
+                </table>
+            </div>
+        `;
+
+        // scroll again after content loads
+        box.closest(".card-box")?.scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+        });
+
+    } catch (error) {
+        console.error("View patient record error:", error);
+        box.innerHTML = `<div class="text-danger">Network error while loading patient record.</div>`;
+
+        box.closest(".card-box")?.scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+        });
+    }
+}
+
+
+/* DISCHARGE PATIENT */
+document.getElementById("dischargeForm").addEventListener("submit", async function(e){
+    e.preventDefault();
+
+    const dischargeBtn = document.getElementById("dischargeBtn");
+    const patientId = document.getElementById("dischargePatientSelect").value;
+    const reason = document.getElementById("dischargeReason").value.trim();
+
+    if (!patientId || !reason) {
+        showDischargeAlert("All discharge fields are required", "danger");
+        return;
+    }
+
+    const payload = {
+        reason
+    };
+
+    try {
+        dischargeBtn.disabled = true;
+        dischargeBtn.textContent = "Discharging...";
+
+        const res = await fetchWithAuth(DISCHARGE_PATIENT_ENDPOINT(patientId), {
+            method: "POST",
+            body: JSON.stringify(payload)
+        });
+
+        if (!res) return;
+
+        const data = await res.json();
+
+        if (!res.ok) {
+            showDischargeAlert(data.message || "Failed to discharge patient", "danger");
+            return;
+        }
+
+        showDischargeAlert(data.message || "Patient discharged successfully", "success");
+        this.reset();
+
+        loadDischargePatientOptions();
+        loadPatientOptions();
+        loadTransferPatientOptions();
+        loadWards();
+
+    } catch (error) {
+        console.error("Discharge error:", error);
+        showDischargeAlert("Network error while discharging patient", "danger");
+    } finally {
+        dischargeBtn.disabled = false;
+        dischargeBtn.textContent = "Discharge Patient";
+    }
+});
+
+
+const INACTIVITY_LIMIT = 10 * 60 * 1000; // 10 minutes
+let inactivityTimer = null;
+
+function logoutDueToInactivity() {
+    showToast("You have been logged out due to inactivity.", "info");
+
+    setTimeout(() => {
+        localStorage.removeItem(TOKEN_KEY);
+        localStorage.removeItem(USER_KEY);
+        localStorage.removeItem(ROLE_KEY);
+        localStorage.removeItem(DOCTOR_SECTION_KEY);
+        window.location.href = "login.html";
+    }, 1200);
+}
+
+function resetInactivityTimer() {
+    clearTimeout(inactivityTimer);
+    inactivityTimer = setTimeout(logoutDueToInactivity, INACTIVITY_LIMIT);
+}
+
+function startInactivityTracking() {
+    const events = ["mousemove", "mousedown", "keydown", "scroll", "touchstart", "click"];
+
+    events.forEach(event => {
+        window.addEventListener(event, resetInactivityTimer, true);
+    });
+
+    resetInactivityTimer();
+}
+
+function logoutDueToInactivity() {
+    showToast("You have been logged out due to inactivity.", "info");
+    setTimeout(() => {
+        signOut();
+    }, 1200);
+}
+
+
+/* SECURE PAGE LOAD */
+async function initDashboard() {
+    const token = getToken();
+    const role = localStorage.getItem(ROLE_KEY);
+
+    if (!token) {
+        redirectToLogin();
+        return;
+    }
+
+    if (!role || role.toUpperCase() !== "DOCTOR") {
+        redirectToLogin();
+        return;
+    }
+
+    await loadCurrentUser();
+    restoreDoctorSection();
+    startInactivityTracking();
+
+    const loader = document.getElementById("pageLoader");
+    if (loader) loader.style.display = "none";
+}
+
+initDashboard();
+</script>
+
+</body>
+</html>
